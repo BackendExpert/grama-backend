@@ -1,19 +1,71 @@
-import { Body, Controller, Post, Req } from "@nestjs/common";
+
+import { Body, Controller, Get, Post, UseGuards } from "@nestjs/common";
 import { AuthService } from "./auth.service";
 import { RegistationDto } from "./dtos/registation.dto";
-import type { Request } from "express";
+import { EmailVerifyDto } from "./dtos/emailverify.dto";
+import { LoginDto } from "./dtos/login.dto";
+import type { ClientInfo } from "src/comman/interfaces/client-info.interface";
+import { Permissions } from "src/comman/decorator/permission.decorator";
+import { JwtAuthGuard } from "src/comman/guards/jwt-auth.guard";
+import { PermissionGuard } from "src/comman/guards/permission.guard";
+import { ClientInfoDecorator } from "src/comman/decorator/client-info.decorator";
+
+
 
 @Controller('api/v1/auth')
 export class AuthController {
-    constructor (
+    constructor(
         private readonly authService: AuthService
     ) { }
 
     @Post('/register')
-    async Registation (
+    Registation(
         @Body() dto: RegistationDto,
-        @Req() request: Request,
+        @ClientInfoDecorator() client: ClientInfo
     ) {
-        
+        return this.authService.Registation(
+            dto,
+            client.deviceId,
+            client.ipAddress,
+            client.userAgent
+        );
+    }
+
+    @Post('/email-verification')
+    emailVerification(
+        @Body() dto: EmailVerifyDto,
+        @ClientInfoDecorator() client: ClientInfo
+    ) {
+        return this.authService.emailVerification(
+            dto,
+            client.deviceId,
+            client.ipAddress,
+            client.userAgent
+        );
+    }
+
+    @Post('/login')
+    Login(
+        @Body() dto: LoginDto,
+        @ClientInfoDecorator() client: ClientInfo
+    ) {
+        return this.authService.Login(
+            dto,
+            client.deviceId,
+            client.ipAddress,
+            client.userAgent
+        );
+    }
+
+    // Permission Test
+
+    @Get('/auth-test')
+    @UseGuards(JwtAuthGuard, PermissionGuard)
+    @Permissions('auth.test')
+    async AuthTest() {
+        return {
+            success: true,
+            message: "AUTH TEST"
+        };
     }
 }

@@ -7,6 +7,5 @@ export interface AuthenticatedUser {
     role: string;
     accountStatus: string;
     emailVerified: boolean;
-    sessionId: string;
-    locationId: Types.ObjectId | null;
+    tenantId?: string;
 }

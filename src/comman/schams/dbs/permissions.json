@@ -1,0 +1,125 @@
+[
+    {
+        "permission_source": "auth.test",
+        "conditions": [
+            {
+                "logic": "AND",
+                "conditions": [
+                    {
+                        "type": "DATE",
+                        "field": "day_of_week",
+                        "operator": "IN",
+                        "value": {
+                            "value": [
+                                "MONDAY",
+                                "TUESDAY",
+                                "WEDNESDAY",
+                                "THURSDAY",
+                                "FRIDAY"
+                            ]
+                        }
+                    },
+                    {
+                        "type": "TIME",
+                        "field": "time",
+                        "operator": "BETWEEN",
+                        "value": {
+                            "start": "08:00",
+                            "end": "16:00"
+                        }
+                    }
+                ]
+            }
+        ]
+    },
+    {
+        "permission_source": "auth.test2",
+        "conditions": [
+            {
+                "logic": "AND",
+                "conditions": [
+                    {
+                        "type": "DATE",
+                        "field": "day_of_week",
+                        "operator": "IN",
+                        "value": {
+                            "value": [
+                                "SATURDAY",
+                                "SUNDAY"
+                            ]
+                        }
+                    }
+                ]
+            }
+        ]
+    },
+    {
+        "permission_source": "auth.test3",
+        "conditions": [
+            {
+                "logic": "AND",
+                "conditions": [
+                    {
+                        "type": "DATE",
+                        "field": "day_of_week",
+                        "operator": "IN",
+                        "value": {
+                            "value": [
+                                "MONDAY",
+                                "TUESDAY",
+                                "WEDNESDAY",
+                                "THURSDAY",
+                                "FRIDAY"
+                            ]
+                        }
+                    },
+                    {
+                        "type": "TIME",
+                        "field": "time",
+                        "operator": "BETWEEN",
+                        "value": {
+                            "start": "09:00",
+                            "end": "17:00"
+                        }
+                    }
+                ]
+            }
+        ]
+    },
+    {
+        "permission_source": "auth.test4",
+        "conditions": [
+            {
+                "logic": "AND",
+                "conditions": [
+                    {
+                        "type": "USER",
+                        "field": "accountStatus",
+                        "operator": "EQUALS",
+                        "value": {
+                            "value": "ACTIVE"
+                        }
+                    }
+                ]
+            }
+        ]
+    },
+    {
+        "permission_source": "auth.test5",
+        "conditions": [
+            {
+                "logic": "AND",
+                "conditions": [
+                    {
+                        "type": "TENANT",
+                        "field": "tenantId",
+                        "operator": "EXISTS",
+                        "value": {
+                            "value": true
+                        }
+                    }
+                ]
+            }
+        ]
+    }
+]

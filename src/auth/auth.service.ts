@@ -75,6 +75,7 @@ export class AuthService {
             email: user.email,
             username: user.username,
             roleId: user.roleId.toString(),
+            tenantID: user.tenantID
         }, {
             expiresIn: '15m',
         });
@@ -144,7 +145,8 @@ export class AuthService {
             throw new ConflictException("The User Already Have account")
         }
 
-        const role = await this.roleModel.findOne({ role: "USER", roleStatus: RoleStatus.ACTIVE })
+        // const role = await this.roleModel.findOne({ role: "VIEWER", roleStatus: RoleStatus.ACTIVE })
+        const role = await this.roleModel.findOne({ role: "VIEWER", roleStatus: RoleStatus.ACTIVE }).exec()
 
         if (!role) {
             throw new NotFoundException("Role Cannot be found or role Not in Active status, Contect Admin")
@@ -310,7 +312,8 @@ export class AuthService {
             email: user.email,
             role: user.roleId,
             roleName: currntUserRole.role,
-            accountStatus: user.accountStatus
+            accountStatus: user.accountStatus,
+            tenantID: user.tenantID
         };
 
         const accessToken = await this.createAccessToken(user);

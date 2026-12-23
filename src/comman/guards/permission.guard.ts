@@ -35,9 +35,12 @@ import {
 import { PERMISSIONS_KEY } from '../decorator/permission.decorator';
 
 interface AuthenticatedUser {
-    _id: string;
-    roleId?: string | Types.ObjectId;
-    role?: string;
+    id: string;
+    email: string;
+    roleId: string;
+    role: string;
+    accountStatus: string;
+    emailVerified: boolean;
     tenantId?: string;
 }
 
@@ -72,8 +75,6 @@ export class PermissionGuard implements CanActivate {
             ],
         );
 
-        // Routes without permission metadata are not restricted
-        // by this guard.
         if (!requiredPermissions || requiredPermissions.length === 0) {
             return true;
         }
@@ -82,17 +83,21 @@ export class PermissionGuard implements CanActivate {
 
         const user = request.user;
 
+        // console.log('Authenticated User:', user);
+        // console.log('User ID:', user?.id);
+        // console.log('User ID Type:', typeof user?.id);
+        // console.log('Is Valid ObjectId:', user?.id ? Types.ObjectId.isValid(user.id) : false);
+
         if (!user) {
             throw new UnauthorizedException('Authentication required');
         }
 
-        if (!user._id || !Types.ObjectId.isValid(user._id)) {
+        if (!user.id || !Types.ObjectId.isValid(user.id)) {
             throw new UnauthorizedException('Invalid user identity');
         }
 
-        // Load the current user from the database.
         const dbUser = await this.userModel
-            .findById(user._id)
+            .findById(user.id)
             .select('roleId accountStatus')
             .exec();
 
@@ -100,12 +105,10 @@ export class PermissionGuard implements CanActivate {
             throw new UnauthorizedException('User not found');
         }
 
-        // Check user account status.
         if (dbUser.accountStatus !== AccountStatus.ACTIVE) {
             throw new ForbiddenException('Your account is not active');
         }
 
-        // Use roleId stored in the database.
         const roleId = dbUser.roleId;
 
         if (!roleId || !Types.ObjectId.isValid(roleId.toString())) {
@@ -121,12 +124,10 @@ export class PermissionGuard implements CanActivate {
             throw new ForbiddenException('Role not found');
         }
 
-        // Check role status before any permission bypass.
         if (role.roleStatus !== RoleStatus.ACTIVE) {
             throw new ForbiddenException('Your role is not active');
         }
 
-        // SUPER_ADMIN bypasses all permission and condition checks.
         if (role.role.toUpperCase() === 'SUPER_ADMIN') {
             return true;
         }
@@ -166,12 +167,10 @@ export class PermissionGuard implements CanActivate {
         groups: PermissionConditionGroup[],
         context: Record<string, any>,
     ): boolean {
-        // No conditions means permission is allowed.
         if (!groups || groups.length === 0) {
             return true;
         }
 
-        // Every group must pass.
         return groups.every((group) => {
             const results = group.conditions.map(
                 (condition) =>
@@ -232,18 +231,37 @@ export class PermissionGuard implements CanActivate {
         condition: PermissionCondition,
         context: Record<string, any>,
     ): any {
+        const now = new Date();
+
         if (condition.type === PermissionConditionType.TIME) {
-            return new Date().toISOString().substring(11, 16);
+            return new Intl.DateTimeFormat('en-GB', {
+                timeZone: 'Asia/Colombo',
+                hour: '2-digit',
+                minute: '2-digit',
+                hourCycle: 'h23',
+            }).format(now);
         }
 
         if (condition.type === PermissionConditionType.DATE) {
-            return new Date().toISOString().substring(0, 10);
+            if (condition.field === 'day_of_week') {
+                return new Intl.DateTimeFormat('en-US', {
+                    timeZone: 'Asia/Colombo',
+                    weekday: 'long',
+                }).format(now).toUpperCase();
+            }
+
+            return new Intl.DateTimeFormat('en-CA', {
+                timeZone: 'Asia/Colombo',
+                year: 'numeric',
+                month: '2-digit',
+                day: '2-digit',
+            }).format(now);
         }
 
-        // Only allow explicitly defined context fields.
         const allowedFields = [
             'userId',
             '_id',
+            'id',
             'username',
             'email',
             'roleId',
@@ -289,10 +307,7 @@ export class PermissionGuard implements CanActivate {
                 return currentTime <= expectedValue['value'];
 
             case PermissionConditionOperator.BETWEEN:
-                return (
-                    currentTime >= start &&
-                    currentTime <= end
-                );
+                return currentTime >= start && currentTime <= end;
 
             default:
                 return false;
@@ -308,31 +323,35 @@ export class PermissionGuard implements CanActivate {
 
         const start = expectedValue['start'];
         const end = expectedValue['end'];
+        const value = expectedValue['value'];
 
         switch (operator) {
             case PermissionConditionOperator.EQUALS:
-                return currentDate === expectedValue['value'];
+                return currentDate === value;
 
             case PermissionConditionOperator.NOT_EQUALS:
-                return currentDate !== expectedValue['value'];
+                return currentDate !== value;
+
+            case PermissionConditionOperator.IN:
+                return Array.isArray(value) && value.includes(currentDate);
+
+            case PermissionConditionOperator.NOT_IN:
+                return Array.isArray(value) && !value.includes(currentDate);
 
             case PermissionConditionOperator.GREATER_THAN:
-                return currentDate > expectedValue['value'];
+                return currentDate > value;
 
             case PermissionConditionOperator.GREATER_THAN_OR_EQUAL:
-                return currentDate >= expectedValue['value'];
+                return currentDate >= value;
 
             case PermissionConditionOperator.LESS_THAN:
-                return currentDate < expectedValue['value'];
+                return currentDate < value;
 
             case PermissionConditionOperator.LESS_THAN_OR_EQUAL:
-                return currentDate <= expectedValue['value'];
+                return currentDate <= value;
 
             case PermissionConditionOperator.BETWEEN:
-                return (
-                    currentDate >= start &&
-                    currentDate <= end
-                );
+                return currentDate >= start && currentDate <= end;
 
             default:
                 return false;
@@ -354,16 +373,10 @@ export class PermissionGuard implements CanActivate {
                 return actualValue !== value;
 
             case PermissionConditionOperator.IN:
-                return (
-                    Array.isArray(value) &&
-                    value.includes(actualValue)
-                );
+                return Array.isArray(value) && value.includes(actualValue);
 
             case PermissionConditionOperator.NOT_IN:
-                return (
-                    Array.isArray(value) &&
-                    !value.includes(actualValue)
-                );
+                return Array.isArray(value) && !value.includes(actualValue);
 
             case PermissionConditionOperator.GREATER_THAN:
                 return actualValue > value;
@@ -378,24 +391,16 @@ export class PermissionGuard implements CanActivate {
                 return actualValue <= value;
 
             case PermissionConditionOperator.CONTAINS:
-                return (
-                    Array.isArray(actualValue) &&
-                    actualValue.includes(value)
-                );
+                return Array.isArray(actualValue) && actualValue.includes(value);
 
             case PermissionConditionOperator.NOT_CONTAINS:
-                return (
-                    Array.isArray(actualValue) &&
-                    !actualValue.includes(value)
-                );
+                return Array.isArray(actualValue) && !actualValue.includes(value);
 
             case PermissionConditionOperator.EXISTS:
-                return actualValue !== undefined &&
-                    actualValue !== null;
+                return actualValue !== undefined && actualValue !== null;
 
             case PermissionConditionOperator.NOT_EXISTS:
-                return actualValue === undefined ||
-                    actualValue === null;
+                return actualValue === undefined || actualValue === null;
 
             default:
                 return false;

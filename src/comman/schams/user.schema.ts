@@ -25,6 +25,9 @@ export class User {
     @Prop({ required: true, type: Types.ObjectId, ref: 'Role' })
     roleId!: Types.ObjectId;
 
+    @Prop({ type: Types.ObjectId, ref: 'Tenant' })
+    tenantID?: Types.ObjectId;
+
     @Prop({ required: true, enum: AccountStatus, default: AccountStatus.PENDING })
     accountStatus!: AccountStatus;
 

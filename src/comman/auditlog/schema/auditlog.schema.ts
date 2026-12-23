@@ -39,9 +39,6 @@ export class AuditLog {
     @Prop({ required: true, enum: SubAuditlogTypes })
     subAuditlogType!: SubAuditlogTypes;
 
-    @Prop({ required: true })
-    audit_desc!: string
-
     @Prop({ type: String })
     ipAddress?: string;
 

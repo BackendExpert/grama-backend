@@ -12,7 +12,7 @@ export enum RoleStatus {
 
 @Schema({ timestamps: true, collection: 'role' })
 export class Role {
-    @Prop({ required: true, unique: true, lowercase: true, trim: true })
+    @Prop({ required: true, unique: true })
     role!: string;
 
     @Prop({ type: [{ type: Types.ObjectId, ref: 'Permission' }], default: [] })

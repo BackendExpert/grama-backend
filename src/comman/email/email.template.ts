@@ -1,3 +1,4 @@
+
 interface VerificationEmailTemplateProps {
     name: string;
     verificationUrl: string;
@@ -61,7 +62,7 @@ const emailLayout = (
     content: string,
 ): string => {
     const projectName = escapeHtml(
-        process.env.PROJECT_NAME || "Student Project Development Portal"
+        process.env.PROJECT_NAME || "Grama Niladhari Office Management System"
     );
 
     const frontendUrl = process.env.FRONTEND_URL || "#";
@@ -79,9 +80,9 @@ const emailLayout = (
 <body style="
     margin: 0;
     padding: 0;
-    background-color: #f3f5f9;
+    background-color: #F8F6F3;
     font-family: Arial, Helvetica, sans-serif;
-    color: #202938;
+    color: #343434;
 ">
     <table
         width="100%"
@@ -89,7 +90,7 @@ const emailLayout = (
         cellspacing="0"
         border="0"
         role="presentation"
-        style="background-color: #f3f5f9; padding: 35px 12px;"
+        style="background-color: #F8F6F3; padding: 35px 12px;"
     >
         <tr>
             <td align="center">
@@ -103,33 +104,33 @@ const emailLayout = (
                     style="
                         max-width: 620px;
                         background-color: #ffffff;
-                        border-radius: 12px;
+                        border-radius: 10px;
                         overflow: hidden;
-                        border: 1px solid #e7eaf0;
+                        border: 1px solid #EDE0CF;
                     "
                 >
 
                     <tr>
                         <td style="
-                            padding: 30px 35px;
-                            background-color: #172554;
-                            border-bottom: 4px solid #3b82f6;
+                            padding: 32px 35px;
+                            background-color: #8D153A;
+                            border-bottom: 5px solid #D6B56D;
                         ">
                             <p style="
                                 margin: 0;
-                                color: #bfdbfe;
+                                color: #EDE0CF;
                                 font-size: 11px;
                                 font-weight: bold;
                                 letter-spacing: 2px;
                                 text-transform: uppercase;
                             ">
-                                STUDENT PROJECT DEVELOPMENT
+                                SRI LANKA
                             </p>
 
                             <h1 style="
-                                margin: 10px 0 0;
+                                margin: 12px 0 0;
                                 color: #ffffff;
-                                font-size: 25px;
+                                font-size: 24px;
                                 font-weight: 700;
                                 line-height: 1.4;
                             ">
@@ -137,12 +138,12 @@ const emailLayout = (
                             </h1>
 
                             <p style="
-                                margin: 8px 0 0;
-                                color: #cbd5e1;
+                                margin: 9px 0 0;
+                                color: #F8EDEF;
                                 font-size: 13px;
-                                line-height: 1.6;
+                                line-height: 1.7;
                             ">
-                                Discover opportunities. Develop projects. Build your future.
+                                Digital Government Administration and Office Management
                             </p>
                         </td>
                     </tr>
@@ -152,7 +153,7 @@ const emailLayout = (
                             padding: 38px 35px;
                             font-size: 15px;
                             line-height: 1.8;
-                            color: #475569;
+                            color: #454545;
                         ">
                             ${content}
                         </td>
@@ -161,12 +162,12 @@ const emailLayout = (
                     <tr>
                         <td style="
                             padding: 25px 35px;
-                            background-color: #f8fafc;
-                            border-top: 1px solid #e7eaf0;
+                            background-color: #F8F6F3;
+                            border-top: 1px solid #EDE0CF;
                         ">
                             <p style="
                                 margin: 0;
-                                color: #334155;
+                                color: #8D153A;
                                 font-size: 13px;
                                 font-weight: bold;
                             ">
@@ -175,16 +176,16 @@ const emailLayout = (
 
                             <p style="
                                 margin: 7px 0 0;
-                                color: #64748b;
+                                color: #71675D;
                                 font-size: 12px;
                                 line-height: 1.7;
                             ">
-                                A platform connecting students with project development opportunities.
+                                Digital administration and office management platform.
                             </p>
 
                             <p style="
                                 margin: 15px 0 0;
-                                color: #94a3b8;
+                                color: #948A80;
                                 font-size: 11px;
                                 line-height: 1.6;
                             ">
@@ -193,7 +194,7 @@ const emailLayout = (
 
                             <p style="
                                 margin: 8px 0 0;
-                                color: #94a3b8;
+                                color: #948A80;
                                 font-size: 11px;
                             ">
                                 &copy; ${new Date().getFullYear()} ${projectName}. All rights reserved.
@@ -223,12 +224,13 @@ const emailButton = (
                 style="
                     display: inline-block;
                     padding: 14px 30px;
-                    background-color: #2563eb;
+                    background-color: #8D153A;
                     color: #ffffff;
                     text-decoration: none;
-                    border-radius: 7px;
+                    border-radius: 6px;
                     font-size: 14px;
                     font-weight: bold;
+                    border-bottom: 3px solid #D6B56D;
                 "
             >
                 ${escapeHtml(label)}
@@ -246,7 +248,7 @@ export const verificationEmailTemplate = ({
         `
             <h2 style="
                 margin: 0 0 18px;
-                color: #172554;
+                color: #8D153A;
                 font-size: 23px;
             ">
                 Verify your email address
@@ -255,13 +257,13 @@ export const verificationEmailTemplate = ({
             <p>Hello ${escapeHtml(name)},</p>
 
             <p>
-                Welcome to the Student Project Development Portal.
-                We're excited to have you join our student development community.
+                Welcome to the Grama Niladhari Office Management System.
+                We are pleased to have you as part of our digital administration platform.
             </p>
 
             <p>
-                Before you get started, please verify your email address
-                to activate your account and access the platform.
+                Before accessing your account, please verify your email address
+                to activate your account and access the system.
             </p>
 
             ${emailButton(verificationUrl, "Verify Email Address")}
@@ -269,22 +271,22 @@ export const verificationEmailTemplate = ({
             <div style="
                 margin: 25px 0;
                 padding: 16px 18px;
-                background-color: #eff6ff;
-                border-left: 4px solid #3b82f6;
+                background-color: #F8F6F3;
+                border-left: 4px solid #D6B56D;
                 border-radius: 5px;
             ">
                 <p style="
                     margin: 0;
-                    color: #1e40af;
+                    color: #8D153A;
                     font-size: 13px;
                     font-weight: bold;
                 ">
-                    Important
+                    Important Notice
                 </p>
 
                 <p style="
                     margin: 5px 0 0;
-                    color: #475569;
+                    color: #5D554D;
                     font-size: 13px;
                 ">
                     This verification link is valid for 15 minutes.
@@ -292,12 +294,12 @@ export const verificationEmailTemplate = ({
                 </p>
             </div>
 
-            <p style="font-size: 13px; color: #64748b;">
+            <p style="font-size: 13px; color: #71675D;">
                 If the button does not work, copy and paste the verification
                 link into your browser.
             </p>
 
-            <p style="font-size: 13px; color: #64748b;">
+            <p style="font-size: 13px; color: #71675D;">
                 If you did not create this account, you can safely ignore this email.
             </p>
         `,
@@ -313,7 +315,7 @@ export const passwordResetEmailTemplate = ({
         `
             <h2 style="
                 margin: 0 0 18px;
-                color: #172554;
+                color: #8D153A;
                 font-size: 23px;
             ">
                 Reset your password
@@ -328,7 +330,7 @@ export const passwordResetEmailTemplate = ({
 
             <p>
                 Use the button below to create a new password and regain
-                access to your project development workspace.
+                access to the Grama Niladhari Office Management System.
             </p>
 
             ${emailButton(resetUrl, "Reset My Password")}
@@ -336,13 +338,13 @@ export const passwordResetEmailTemplate = ({
             <div style="
                 margin: 25px 0;
                 padding: 16px 18px;
-                background-color: #fff7ed;
-                border-left: 4px solid #f59e0b;
+                background-color: #F8F6F3;
+                border-left: 4px solid #D6B56D;
                 border-radius: 5px;
             ">
                 <p style="
                     margin: 0;
-                    color: #9a3412;
+                    color: #8D153A;
                     font-size: 13px;
                     font-weight: bold;
                 ">
@@ -351,7 +353,7 @@ export const passwordResetEmailTemplate = ({
 
                 <p style="
                     margin: 5px 0 0;
-                    color: #64748b;
+                    color: #71675D;
                     font-size: 13px;
                 ">
                     If you did not request a password reset, ignore this email.
@@ -359,7 +361,7 @@ export const passwordResetEmailTemplate = ({
                 </p>
             </div>
 
-            <p style="font-size: 13px; color: #64748b;">
+            <p style="font-size: 13px; color: #71675D;">
                 For your security, never share your password or reset link with anyone.
             </p>
         `,
@@ -370,11 +372,11 @@ export const welcomeEmailTemplate = ({
     name,
 }: WelcomeEmailTemplateProps): string => {
     return emailLayout(
-        "Welcome to the Project Development Portal",
+        "Welcome to the Grama Niladhari Office Management System",
         `
             <h2 style="
                 margin: 0 0 18px;
-                color: #172554;
+                color: #8D153A;
                 font-size: 23px;
             ">
                 Welcome aboard, ${escapeHtml(name)}!
@@ -382,54 +384,54 @@ export const welcomeEmailTemplate = ({
 
             <p>
                 Your account has been successfully created.
-                We're pleased to welcome you to our student project development community.
+                We are pleased to welcome you to the Grama Niladhari Office Management System.
             </p>
 
             <p>
-                Your next step is to explore the project development requests
-                available on the platform.
+                You can now access the platform and use its available
+                administrative services and features.
             </p>
 
             <div style="
                 margin: 25px 0;
                 padding: 20px;
-                background-color: #f8fafc;
-                border: 1px solid #e2e8f0;
+                background-color: #F8F6F3;
+                border: 1px solid #EDE0CF;
                 border-radius: 8px;
             ">
                 <h3 style="
                     margin: 0 0 15px;
-                    color: #172554;
+                    color: #8D153A;
                     font-size: 16px;
                 ">
-                    What can you do?
+                    Getting Started
                 </h3>
 
                 <p style="margin: 8px 0; font-size: 14px;">
-                    <strong style="color: #2563eb;">01.</strong>
-                    Explore available project development requests.
+                    <strong style="color: #8D153A;">01.</strong>
+                    Sign in using your registered account credentials.
                 </p>
 
                 <p style="margin: 8px 0; font-size: 14px;">
-                    <strong style="color: #2563eb;">02.</strong>
-                    Select a project that matches your interests and skills.
+                    <strong style="color: #8D153A;">02.</strong>
+                    Access the administrative dashboard and available services.
                 </p>
 
                 <p style="margin: 8px 0; font-size: 14px;">
-                    <strong style="color: #2563eb;">03.</strong>
-                    Continue with the development of your selected project.
+                    <strong style="color: #8D153A;">03.</strong>
+                    Manage your assigned office responsibilities and activities.
                 </p>
             </div>
 
             <p>
-                Every project is an opportunity to strengthen your technical
-                knowledge, gain practical experience, and develop real-world solutions.
+                Our platform is designed to support efficient office administration,
+                improve information management, and streamline public services.
             </p>
 
-            ${emailButton(process.env.FRONTEND_URL || "#", "Explore the Platform")}
+            ${emailButton(process.env.FRONTEND_URL || "#", "Access the System")}
 
-            <p style="font-size: 13px; color: #64748b;">
-                We wish you success with your project development journey.
+            <p style="font-size: 13px; color: #71675D;">
+                We wish you success in your administrative responsibilities.
             </p>
         `,
     );
@@ -445,18 +447,18 @@ export const notificationEmailTemplate = ({
         `
             <p style="
                 margin: 0 0 8px;
-                color: #2563eb;
+                color: #8D153A;
                 font-size: 11px;
                 font-weight: bold;
                 letter-spacing: 1.5px;
                 text-transform: uppercase;
             ">
-                ACCOUNT NOTIFICATION
+                SYSTEM NOTIFICATION
             </p>
 
             <h2 style="
                 margin: 0 0 18px;
-                color: #172554;
+                color: #8D153A;
                 font-size: 23px;
             ">
                 ${escapeHtml(title)}
@@ -467,14 +469,14 @@ export const notificationEmailTemplate = ({
             <div style="
                 margin: 22px 0;
                 padding: 20px;
-                background-color: #f8fafc;
-                border: 1px solid #e2e8f0;
-                border-left: 4px solid #2563eb;
+                background-color: #F8F6F3;
+                border: 1px solid #EDE0CF;
+                border-left: 4px solid #8D153A;
                 border-radius: 7px;
             ">
                 <p style="
                     margin: 0;
-                    color: #334155;
+                    color: #454545;
                     font-size: 14px;
                     line-height: 1.8;
                 ">
@@ -484,13 +486,13 @@ export const notificationEmailTemplate = ({
 
             <p>
                 Please sign in to your account to review the latest updates
-                and continue managing your project development activities.
+                and continue managing your office activities.
             </p>
 
             ${emailButton(process.env.FRONTEND_URL || "#", "View Notification")}
 
-            <p style="font-size: 13px; color: #64748b;">
-                Thank you for being part of our student development community.
+            <p style="font-size: 13px; color: #71675D;">
+                Thank you for using the Grama Niladhari Office Management System.
             </p>
         `,
     );
@@ -509,7 +511,7 @@ export const accountCreateEmailTemplate = ({
         `
             <h2 style="
                 margin: 0 0 18px;
-                color: #172554;
+                color: #8D153A;
                 font-size: 23px;
             ">
                 ${escapeHtml(title)}
@@ -523,19 +525,19 @@ export const accountCreateEmailTemplate = ({
 
             <p>
                 Your account has been created successfully.
-                You can use the account details below to access the platform.
+                You can use the account details below to access the system.
             </p>
 
             <div style="
                 margin: 25px 0;
                 padding: 22px;
-                background-color: #f8fafc;
-                border: 1px solid #e2e8f0;
+                background-color: #F8F6F3;
+                border: 1px solid #EDE0CF;
                 border-radius: 8px;
             ">
                 <h3 style="
                     margin: 0 0 18px;
-                    color: #172554;
+                    color: #8D153A;
                     font-size: 16px;
                 ">
                     Account Information
@@ -557,9 +559,9 @@ export const accountCreateEmailTemplate = ({
                         display: inline-block;
                         margin-top: 5px;
                         padding: 8px 12px;
-                        background-color: #e2e8f0;
+                        background-color: #EDE0CF;
                         border-radius: 5px;
-                        color: #172554;
+                        color: #8D153A;
                         font-family: monospace;
                         word-break: break-all;
                     ">
@@ -571,13 +573,13 @@ export const accountCreateEmailTemplate = ({
             <div style="
                 margin: 20px 0;
                 padding: 15px;
-                background-color: #fff7ed;
-                border-left: 4px solid #f59e0b;
+                background-color: #F8F6F3;
+                border-left: 4px solid #D6B56D;
                 border-radius: 5px;
             ">
                 <p style="
                     margin: 0;
-                    color: #9a3412;
+                    color: #8D153A;
                     font-size: 13px;
                     font-weight: bold;
                 ">
@@ -586,7 +588,7 @@ export const accountCreateEmailTemplate = ({
 
                 <p style="
                     margin: 5px 0 0;
-                    color: #64748b;
+                    color: #71675D;
                     font-size: 13px;
                 ">
                     Sign in using your account credentials and change
@@ -625,8 +627,8 @@ export const classesCreateEmailTemplate = ({
             <tr>
                 <td style="
                     padding: 12px;
-                    border-bottom: 1px solid #e2e8f0;
-                    color: #334155;
+                    border-bottom: 1px solid #EDE0CF;
+                    color: #454545;
                     font-size: 13px;
                     font-weight: bold;
                 ">
@@ -635,8 +637,8 @@ export const classesCreateEmailTemplate = ({
 
                 <td style="
                     padding: 12px;
-                    border-bottom: 1px solid #e2e8f0;
-                    color: #475569;
+                    border-bottom: 1px solid #EDE0CF;
+                    color: #5D554D;
                     font-size: 13px;
                 ">
                     ${escapeHtml(item.startTime)} - ${escapeHtml(item.endTime)}
@@ -650,18 +652,18 @@ export const classesCreateEmailTemplate = ({
         `
             <p style="
                 margin: 0 0 8px;
-                color: #2563eb;
+                color: #8D153A;
                 font-size: 11px;
                 font-weight: bold;
                 letter-spacing: 1.5px;
                 text-transform: uppercase;
             ">
-                ACADEMIC UPDATE
+                SYSTEM UPDATE
             </p>
 
             <h2 style="
                 margin: 0 0 18px;
-                color: #172554;
+                color: #8D153A;
                 font-size: 23px;
             ">
                 ${escapeHtml(title)}
@@ -676,23 +678,23 @@ export const classesCreateEmailTemplate = ({
             <div style="
                 margin: 25px 0;
                 padding: 20px;
-                background-color: #f8fafc;
-                border: 1px solid #e2e8f0;
+                background-color: #F8F6F3;
+                border: 1px solid #EDE0CF;
                 border-radius: 8px;
             ">
                 <p style="
                     margin: 0 0 6px;
-                    color: #64748b;
+                    color: #71675D;
                     font-size: 12px;
                     font-weight: bold;
                     text-transform: uppercase;
                 ">
-                    Class Information
+                    Information
                 </p>
 
                 <h3 style="
                     margin: 0 0 20px;
-                    color: #172554;
+                    color: #8D153A;
                     font-size: 19px;
                 ">
                     ${escapeHtml(class_name)}
@@ -700,11 +702,11 @@ export const classesCreateEmailTemplate = ({
 
                 <p style="
                     margin: 0 0 12px;
-                    color: #334155;
+                    color: #454545;
                     font-size: 14px;
                     font-weight: bold;
                 ">
-                    Class Schedule
+                    Schedule
                 </p>
 
                 <table
@@ -714,7 +716,7 @@ export const classesCreateEmailTemplate = ({
                     border="0"
                     role="presentation"
                     style="
-                        border: 1px solid #e2e8f0;
+                        border: 1px solid #EDE0CF;
                         background-color: #ffffff;
                         border-radius: 6px;
                     "
@@ -722,8 +724,8 @@ export const classesCreateEmailTemplate = ({
                     <tr>
                         <td style="
                             padding: 11px 12px;
-                            background-color: #eff6ff;
-                            color: #1e40af;
+                            background-color: #EDE0CF;
+                            color: #8D153A;
                             font-size: 12px;
                             font-weight: bold;
                         ">
@@ -732,8 +734,8 @@ export const classesCreateEmailTemplate = ({
 
                         <td style="
                             padding: 11px 12px;
-                            background-color: #eff6ff;
-                            color: #1e40af;
+                            background-color: #EDE0CF;
+                            color: #8D153A;
                             font-size: 12px;
                             font-weight: bold;
                         ">
@@ -745,7 +747,7 @@ export const classesCreateEmailTemplate = ({
                         <tr>
                             <td colspan="2" style="
                                 padding: 15px;
-                                color: #64748b;
+                                color: #71675D;
                                 font-size: 13px;
                             ">
                                 No schedule information available.
@@ -757,26 +759,26 @@ export const classesCreateEmailTemplate = ({
                 <div style="
                     margin-top: 18px;
                     padding: 13px;
-                    background-color: #eff6ff;
+                    background-color: #EDE0CF;
                     border-radius: 6px;
                 ">
                     <p style="
                         margin: 0;
-                        color: #1e40af;
+                        color: #8D153A;
                         font-size: 13px;
                     ">
-                        <strong>Class Frequency:</strong>
-                        ${class_data.continue ? "Weekly recurring class" : "One-time class"}
+                        <strong>Frequency:</strong>
+                        ${class_data.continue ? "Weekly recurring" : "One-time"}
                     </p>
                 </div>
             </div>
 
-            <p style="font-size: 13px; color: #64748b;">
-                Please sign in to your account to review your academic updates
-                and relevant class information.
+            <p style="font-size: 13px; color: #71675D;">
+                Please sign in to your account to review your latest updates
+                and relevant information.
             </p>
 
-            ${emailButton(process.env.FRONTEND_URL || "#", "Open Platform")}
+            ${emailButton(process.env.FRONTEND_URL || "#", "Open System")}
         `,
     );
 };
