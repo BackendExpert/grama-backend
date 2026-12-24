@@ -7,6 +7,7 @@ export enum AuditlogTypes {
     AUTH = 'AUTH',
     PROFILE = 'PROFILE',
     NOTIFICATION = 'NOTIFICATION',
+    TENANT = 'TENANT'
 }
 
 export enum SubAuditlogTypes {
@@ -23,6 +24,10 @@ export enum SubAuditlogTypes {
 
     NOTIFICATION_CREATE = 'NOTIFICATION_CREATE',
     NOTIFICATION_READ = 'NOTIFICATION_READ',
+
+    CREATE_TENANT = 'CREATE_TENANT',
+    CREATE_TENANT_ADMIN = 'CREATE_TENANT_ADMIN'
+
 }
 
 @Schema({ timestamps: true, collection: 'auditlog' })

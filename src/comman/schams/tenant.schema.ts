@@ -100,6 +100,9 @@ export class Tenant {
     @Prop({ required: true, unique: true, trim: true })
     tenant_reference!: string;
 
+    @Prop({ required: true, type: Types.ObjectId, ref: 'User' })
+    tenent_admin?: Types.ObjectId;
+
     @Prop({ required: true, trim: true })
     tenant_desc!: string;
 

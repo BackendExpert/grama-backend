@@ -17,6 +17,7 @@ export enum NotificationType {
     ANNOUNCEMENT = 'ANNOUNCEMENT',
     CLASSES = "CLASSES",
     LOCATION = "LOCATION",
+    TENANT = "TENANT"
 
 }
 
