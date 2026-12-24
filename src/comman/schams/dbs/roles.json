@@ -5,17 +5,7 @@
         "roleStatus": "ACTIVE"
     },
     {
-        "role": "PLATFORM_ADMIN",
-        "permissions": [],
-        "roleStatus": "ACTIVE"
-    },
-    {
         "role": "PLATFORM_AUDITOR",
-        "permissions": [],
-        "roleStatus": "ACTIVE"
-    },
-    {
-        "role": "TENANT_ADMIN",
         "permissions": [],
         "roleStatus": "ACTIVE"
     },
