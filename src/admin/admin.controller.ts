@@ -13,7 +13,7 @@ import { AssignOfficersDto } from "./dtos/assign-officers.dto";
 import { UpdateTenantDto } from "./dtos/update-tenent.dto";
 import { getClientIp, getLocationFromIp } from "src/comman/utils/location.util";
 
-@Controller()
+@Controller('api/v1/admin')
 export class AdminController {
     constructor(
         private readonly adminService: AdminService
@@ -33,7 +33,7 @@ export class AdminController {
         }
     }
 
-    @Post('create-tenant-admin')
+    @Post('/create-tenant-admin')
     @UseGuards(JwtAuthGuard, PermissionGuard)
     @Permissions('tenant.create-admin')
     async CreateTenantAdmin(
@@ -54,7 +54,7 @@ export class AdminController {
         );
     }
 
-    @Post('create-tenant')
+    @Post('/create-tenant')
     @UseGuards(JwtAuthGuard, PermissionGuard)
     @Permissions('tenant.create')
     async CreateTenant(
@@ -70,7 +70,7 @@ export class AdminController {
         return this.adminService.CreateTenant(user, dto, ipAddress, userAgent);
     }
 
-    @Patch('update-tenant/:tenantID')
+    @Patch('/update-tenant/:tenantID')
     @UseGuards(JwtAuthGuard, PermissionGuard)
     @Permissions('tenant.update')
     async updateTenant(
@@ -87,7 +87,7 @@ export class AdminController {
         return this.adminService.updateTenant(user, tenantID, dto, ipAddress, userAgent);
     }
 
-    @Patch('reassign-tenant-admin/:tenantID')
+    @Patch('/reassign-tenant-admin/:tenantID')
     @UseGuards(JwtAuthGuard, PermissionGuard)
     @Permissions('tenant.reassign-admin')
     async reAssignTenatAdmin(
@@ -104,7 +104,7 @@ export class AdminController {
         return this.adminService.reAssignTenatAdmin(user, tenantID, email, ipAddress, userAgent);
     }
 
-    @Post('assign-officers/:tenantID')
+    @Post('/assign-officers/:tenantID')
     @UseGuards(JwtAuthGuard, PermissionGuard)
     @Permissions('tenant.assign-officers')
     async assginOfficers(
@@ -121,7 +121,7 @@ export class AdminController {
         return this.adminService.assginOfficers(user, tenantID, dto, ipAddress, userAgent);
     }
 
-    @Post('remove-officers/:tenantID')
+    @Post('/remove-officers/:tenantID')
     @UseGuards(JwtAuthGuard, PermissionGuard)
     @Permissions('tenant.remove-officers')
     async removeOfficers(
