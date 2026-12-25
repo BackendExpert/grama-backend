@@ -7,6 +7,7 @@ import { DatabaseModule } from './database/database.module';
 import { ScheduleModule } from '@nestjs/schedule';
 import { AuthModule } from './auth/auth.module';
 import { NotificationModule } from './comman/notifications/notification.module';
+import { AdminModule } from './admin/admin.module';
 
 
 @Module({
@@ -18,7 +19,8 @@ import { NotificationModule } from './comman/notifications/notification.module';
     ScheduleModule.forRoot(),
     DatabaseModule,
     AuthModule,
-    // NotificationModule,
+    NotificationModule,
+    AdminModule,
   ],
   controllers: [AppController],
   providers: [AppService],

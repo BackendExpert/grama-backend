@@ -17,6 +17,7 @@ import { CreateTenantAdmin } from "./dtos/create-tenantadmin.dto";
 import crypto from 'crypto'
 import bcrypt from 'bcrypt'
 import { AssignOfficersDto } from "./dtos/assign-officers.dto";
+import { UpdateTenantDto } from "./dtos/update-tenent.dto";
 
 
 @Injectable()
@@ -46,9 +47,8 @@ export class AdminService {
     async CreateTenantAdmin(
         user: AuthenticatedUser,
         dto: CreateTenantAdmin,
-        deviceId: string,
         ipAddress: string,
-        userAgent: string,
+        userAgent: string | null
     ) {
         const checkuser = await this.userModel.findOne({ email: dto.email })
 
@@ -152,9 +152,8 @@ export class AdminService {
     async CreateTenant(
         user: AuthenticatedUser,
         dto: CreateTenantDto,
-        deviceId: string,
         ipAddress: string,
-        userAgent: string,
+        userAgent: string | null
     ) {
         const check_tenent = await this.tenantModel.findOne({ tenant_name: dto.tenant_name })
 
@@ -256,13 +255,113 @@ export class AdminService {
         }
     }
 
+
+    async updateTenant(
+        user: AuthenticatedUser,
+        tenantID: string,
+        dto: UpdateTenantDto,
+        ipAddress: string,
+        userAgent: string | null
+    ) {
+        const tenant = await this.tenantModel.findById(tenantID);
+
+        if (!tenant) {
+            throw new NotFoundException("The Tenant cannot be found");
+        }
+
+        const check_tenant = await this.tenantModel.findOne({
+            tenant_name: dto.tenant_name,
+            _id: { $ne: tenantID }
+        });
+
+        if (check_tenant) {
+            throw new ConflictException("The Tenant Name Already in System");
+        }
+
+        tenant.tenant_name = dto.tenant_name ?? tenant.tenant_name;
+        tenant.tenant_reference = dto.tenant_reference ?? tenant.tenant_reference;
+        tenant.tenant_desc = dto.tenant_desc ?? tenant.tenant_desc;
+
+        tenant.district = dto.district ?? tenant.district;
+        tenant.gn_division = dto.gn_division ?? tenant.gn_division;
+        tenant.province = dto.province ?? tenant.province;
+
+        tenant.office_address = dto.office_address ?? tenant.office_address;
+        tenant.contact_number = dto.contact_number ?? tenant.contact_number;
+        tenant.contact_email = dto.contact_email ?? tenant.contact_email;
+
+        if (dto.office_location) {
+            tenant.office_location = {
+                type: dto.office_location.type,
+                coordinates: dto.office_location.coordinates,
+            };
+        }
+
+        if (dto.configuration) {
+            tenant.configuration = {
+                timezone: dto.configuration.timezone ?? tenant.configuration.timezone,
+                language: dto.configuration.language ?? tenant.configuration.language,
+                dateFormat: dto.configuration.dateFormat ?? tenant.configuration.dateFormat,
+                workingDays: dto.configuration.workingDays ?? tenant.configuration.workingDays,
+
+                workingHours: {
+                    start: dto.configuration.workingHours?.start ?? tenant.configuration.workingHours.start,
+                    end: dto.configuration.workingHours?.end ?? tenant.configuration.workingHours.end,
+                },
+
+                appointmentEnabled: dto.configuration.appointmentEnabled ?? tenant.configuration.appointmentEnabled,
+                notificationsEnabled: dto.configuration.notificationsEnabled ?? tenant.configuration.notificationsEnabled,
+            };
+        }
+
+        tenant.updatedBy = new Types.ObjectId(user.id);
+
+        await tenant.save();
+
+        const currentDate = new Date();
+
+        await this.auditlogService.create(
+            user.id,
+            AuditlogTypes.TENANT,
+            SubAuditlogTypes.UPDATE_TENANT,
+            {
+                ipAddress,
+                userAgent: userAgent || undefined,
+                description: `Tenant ${tenant.tenant_name} updated at ${currentDate.toLocaleString()}`
+            }
+        );
+
+        await this.notificationService.CreateNotfication(
+            user.id,
+            NotificationType.TENANT,
+            "Tenant Updated Successfully",
+            `Tenant ${tenant.tenant_name} successfully updated at ${currentDate.toLocaleString()}`,
+            user.id,
+            {
+                action: "UPDATE_TENANT"
+            }
+        );
+
+        await this.emailService.sendNotificationEmail(
+            tenant.contact_email,
+            tenant.tenant_name,
+            `Tenant Updated - ${tenant.tenant_name}`,
+            `Tenant ${tenant.tenant_name} information and configuration have been successfully updated.`
+        );
+
+        return {
+            success: true,
+            message: "Tenant Updated Successfully"
+        };
+    }
+
+
     async reAssignTenatAdmin(
         user: AuthenticatedUser,
         tenantID: string,
         email: string,
-        deviceId: string,
         ipAddress: string,
-        userAgent: string,
+        userAgent: string | null
     ) {
         const checkuser = await this.userModel.findOne({ email: email })
 
@@ -341,9 +440,8 @@ export class AdminService {
         user: AuthenticatedUser,
         tenantID: string,
         dto: AssignOfficersDto,
-        deviceId: string,
         ipAddress: string,
-        userAgent: string,
+        userAgent: string | null
     ) {
         const checkuser = await this.userModel.findOne({ email: dto.email });
 
@@ -468,9 +566,8 @@ export class AdminService {
         user: AuthenticatedUser,
         tenantID: string,
         dto: AssignOfficersDto,
-        deviceId: string,
         ipAddress: string,
-        userAgent: string,
+        userAgent: string | null
     ) {
         const checkuser = await this.userModel.findOne({ email: dto.email });
 
