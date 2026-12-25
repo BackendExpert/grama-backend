@@ -1,7 +1,7 @@
 import { ConflictException, Injectable, NotFoundException } from "@nestjs/common";
 import { JwtService } from "@nestjs/jwt";
 import { InjectModel } from "@nestjs/mongoose";
-import { Model } from "mongoose";
+import { Model, Types } from "mongoose";
 import { AuditLogService } from "src/comman/auditlog/auditlog.service";
 import { AuditLog, AuditLogDocument, AuditlogTypes, SubAuditlogTypes } from "src/comman/auditlog/schema/auditlog.schema";
 import { EmailService } from "src/comman/email/email.service";
@@ -16,6 +16,7 @@ import { NotificationType } from "src/comman/notifications/schema/notification.s
 import { CreateTenantAdmin } from "./dtos/create-tenantadmin.dto";
 import crypto from 'crypto'
 import bcrypt from 'bcrypt'
+import { AssignOfficersDto } from "./dtos/assign-officers.dto";
 
 
 @Injectable()
@@ -173,16 +174,21 @@ export class AdminService {
             throw new NotFoundException("The Tenant Admin Cannot be found")
         }
 
-        const checkadmin_already_assign = await this.tenantModel.findOne({ tenent_admin: tenent_admin._id })
+        const checkadmin_already_assign = await this.tenantModel.findOne({
+            "tenent_admin.user": tenent_admin._id
+        });
 
         if (checkadmin_already_assign) {
-            throw new ConflictException("The User already Assign as Tenent Admin")
+            throw new ConflictException("The User already Assign as Tenent Admin");
         }
 
         const create_tenant = await this.tenantModel.create({
             tenant_name: dto.tenant_name,
             tenant_reference: dto.tenant_reference,
-            tenent_admin: dto.tenent_admin,
+            tenent_admin: {
+                user: dto.tenent_admin,
+                assigned_date: new Date(),
+            },
             tenant_desc: dto.tenant_desc,
 
             district: dto.district,
@@ -192,8 +198,6 @@ export class AdminService {
             office_address: dto.office_address,
             contact_number: dto.contact_number,
             contact_email: dto.contact_email,
-
-            assigned_officers: dto.assigned_officers ?? [],
 
             office_location: {
                 type: dto.office_location.type,
@@ -250,5 +254,318 @@ export class AdminService {
             success: true,
             message: "Tenant Created Success",
         }
+    }
+
+    async reAssignTenatAdmin(
+        user: AuthenticatedUser,
+        tenantID: string,
+        email: string,
+        deviceId: string,
+        ipAddress: string,
+        userAgent: string,
+    ) {
+        const checkuser = await this.userModel.findOne({ email: email })
+
+        if (!checkuser) {
+            throw new NotFoundException("The Given Eamil Cannot be found in the system")
+        }
+
+        const check_already_assign = await this.tenantModel.findOne({
+            "tenent_admin.user": checkuser._id
+        });
+
+        if (check_already_assign) {
+            throw new ConflictException("This Admin already Assign for Tenant")
+        }
+
+        const tenant = await this.tenantModel.findById(tenantID);
+
+        if (!tenant) {
+            throw new NotFoundException("Tenant cannot be found");
+        }
+
+        const currentDate = new Date();
+
+        tenant.privos_admins.push({
+            user: tenant.tenent_admin.user,
+            start_date: tenant.tenent_admin.assigned_date,
+            end_date: currentDate
+        });
+
+        tenant.tenent_admin = {
+            user: checkuser._id,
+            assigned_date: currentDate
+        };
+
+
+        tenant.updatedBy = new Types.ObjectId(user.id);
+
+        await tenant.save();
+
+        await this.auditlogService.create(
+            user.id,
+            AuditlogTypes.TENANT,
+            SubAuditlogTypes.REASSIGN_TENANT_ADMIN,
+            {
+                ipAddress,
+                userAgent: userAgent || undefined,
+                description: `Tenant Admin ${email} reassigned for tenant ${tenant.tenant_name} at ${currentDate.toLocaleString()}`
+            }
+        );
+
+        await this.notificationService.CreateNotfication(
+            user.id,
+            NotificationType.TENANT,
+            "Tenant Admin Reassigned",
+            `Tenant Admin ${email} successfully assigned to tenant ${tenant.tenant_name}`,
+            user.id,
+            {
+                action: "REASSIGN_TENANT_ADMIN"
+            }
+        );
+
+        await this.emailService.sendNotificationEmail(
+            checkuser.email,
+            checkuser.username,
+            `Tenant Admin Assigned - ${tenant.tenant_name}`,
+            `You have been assigned as the Tenant Admin for ${tenant.tenant_name}.`
+        );
+
+        return {
+            success: true,
+            message: "Tenant Admin Reassigned Successfully"
+        };
+    }
+
+    async assginOfficers(
+        user: AuthenticatedUser,
+        tenantID: string,
+        dto: AssignOfficersDto,
+        deviceId: string,
+        ipAddress: string,
+        userAgent: string,
+    ) {
+        const checkuser = await this.userModel.findOne({ email: dto.email });
+
+        if (!checkuser) {
+            throw new NotFoundException("The User cannot be found");
+        }
+
+        const role = await this.roleModel.findOne({ role: dto.role });
+
+        if (!role) {
+            throw new NotFoundException("The Role cannot be found");
+        }
+
+        const tenant = await this.tenantModel.findById(tenantID);
+
+        if (!tenant) {
+            throw new NotFoundException("The Tenant cannot be found");
+        }
+
+        const checkofficers = await this.tenantModel.findOne({
+            assigned_officers: {
+                $elemMatch: {
+                    user: checkuser._id,
+                    end_date: { $exists: false }
+                }
+            }
+        });
+
+        if (checkofficers && checkofficers._id.toString() !== tenantID) {
+            throw new ConflictException("This Officer is already assigned to another Tenant");
+        }
+
+        const check_same_tenant = await this.tenantModel.findOne({
+            _id: tenantID,
+            assigned_officers: {
+                $elemMatch: {
+                    user: checkuser._id,
+                    role: { $ne: dto.role },
+                    end_date: { $exists: false }
+                }
+            }
+        });
+
+        if (check_same_tenant) {
+            throw new ConflictException("This Officer is already assigned with a different role in this Tenant");
+        }
+
+        const check_same_role = await this.tenantModel.findOne({
+            _id: tenantID,
+            assigned_officers: {
+                $elemMatch: {
+                    user: checkuser._id,
+                    role: dto.role,
+                    end_date: { $exists: false }
+                }
+            }
+        });
+
+        if (check_same_role) {
+            throw new ConflictException("This Officer is already assigned with this role in this Tenant");
+        }
+
+        const currentDate = new Date();
+
+        tenant.assigned_officers.push({
+            user: checkuser._id,
+            role: dto.role,
+            start_date: currentDate
+        });
+
+        tenant.updatedBy = new Types.ObjectId(user.id);
+
+        await tenant.save();
+
+        await this.auditlogService.create(
+            user.id,
+            AuditlogTypes.TENANT,
+            SubAuditlogTypes.ASSIGN_TENANT_OFFICER,
+            {
+                ipAddress,
+                userAgent: userAgent || undefined,
+                description: `Officer ${checkuser.email} assigned as ${dto.role} to tenant ${tenant.tenant_name} at ${currentDate.toLocaleString()}`
+            }
+        );
+
+        await this.notificationService.CreateNotfication(
+            user.id,
+            NotificationType.TENANT,
+            "Tenant Officer Assigned",
+            `Officer ${checkuser.email} successfully assigned as ${dto.role} to tenant ${tenant.tenant_name}`,
+            user.id,
+            {
+                action: "ASSIGN_TENANT_OFFICER"
+            }
+        );
+
+        await this.notificationService.CreateNotfication(
+            checkuser.id,
+            NotificationType.TENANT,
+            "You Have Been Assigned as a Tenant Officer",
+            `You have been assigned as ${dto.role} in tenant ${tenant.tenant_name}`,
+            user.id,
+            {
+                action: "ASSIGN_TENANT_OFFICER"
+            }
+        );
+
+        await this.emailService.sendNotificationEmail(
+            checkuser.email,
+            checkuser.username,
+            `Tenant Officer Assigned - ${tenant.tenant_name}`,
+            `You have been assigned as ${dto.role} in tenant ${tenant.tenant_name}.`
+        );
+
+        return {
+            success: true,
+            message: "Tenant Officer Assigned Successfully"
+        };
+    }
+
+    async removeOfficers(
+        user: AuthenticatedUser,
+        tenantID: string,
+        dto: AssignOfficersDto,
+        deviceId: string,
+        ipAddress: string,
+        userAgent: string,
+    ) {
+        const checkuser = await this.userModel.findOne({ email: dto.email });
+
+        if (!checkuser) {
+            throw new NotFoundException("The User cannot be found");
+        }
+
+        const role = await this.roleModel.findOne({ role: dto.role });
+
+        if (!role) {
+            throw new NotFoundException("The Role cannot be found");
+        }
+
+        const tenant = await this.tenantModel.findById(tenantID);
+
+        if (!tenant) {
+            throw new NotFoundException("The Tenant cannot be found");
+        }
+
+        const checkofficers = tenant.assigned_officers.find(
+            (officer) =>
+                officer.user.toString() === checkuser._id.toString() &&
+                officer.role === dto.role &&
+                !officer.end_date
+        );
+
+        if (!checkofficers) {
+            throw new NotFoundException("This Officer is not currently assigned to this Tenant with the given role");
+        }
+
+        const currentDate = new Date();
+
+        tenant.privos_officers.push({
+            user: checkofficers.user,
+            role: checkofficers.role,
+            start_date: checkofficers.start_date,
+            end_date: currentDate
+        });
+
+        tenant.assigned_officers = tenant.assigned_officers.filter(
+            (officer) =>
+                !(
+                    officer.user.toString() === checkuser._id.toString() &&
+                    officer.role === dto.role &&
+                    !officer.end_date
+                )
+        );
+
+        tenant.updatedBy = new Types.ObjectId(user.id);
+
+        await tenant.save();
+
+        await this.auditlogService.create(
+            user.id,
+            AuditlogTypes.TENANT,
+            SubAuditlogTypes.REMOVE_TENANT_OFFICER,
+            {
+                ipAddress,
+                userAgent: userAgent || undefined,
+                description: `Officer ${checkuser.email} removed from role ${dto.role} in tenant ${tenant.tenant_name} at ${currentDate.toLocaleString()}`
+            }
+        );
+
+        await this.notificationService.CreateNotfication(
+            user.id,
+            NotificationType.TENANT,
+            "Tenant Officer Removed",
+            `Officer ${checkuser.email} successfully removed from ${dto.role} in tenant ${tenant.tenant_name}`,
+            user.id,
+            {
+                action: "REMOVE_TENANT_OFFICER"
+            }
+        );
+
+        await this.notificationService.CreateNotfication(
+            checkuser.id,
+            NotificationType.TENANT,
+            "Tenant Officer Assignment Removed",
+            `Your ${dto.role} assignment in tenant ${tenant.tenant_name} has been removed.`,
+            user.id,
+            {
+                action: "REMOVE_TENANT_OFFICER"
+            }
+        );
+
+        await this.emailService.sendNotificationEmail(
+            checkuser.email,
+            checkuser.username,
+            `Tenant Officer Assignment Removed - ${tenant.tenant_name}`,
+            `Your assignment as ${dto.role} in tenant ${tenant.tenant_name} has been removed.`
+        );
+
+        return {
+            success: true,
+            message: "Tenant Officer Removed Successfully"
+        };
     }
 }

@@ -1,4 +1,3 @@
-
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { HydratedDocument, Types } from 'mongoose';
 
@@ -92,6 +91,51 @@ export class TenantConfiguration {
 
 export const TenantConfigurationSchema = SchemaFactory.createForClass(TenantConfiguration);
 
+@Schema({ _id: false })
+export class TenantAdminAssignment {
+    @Prop({ type: Types.ObjectId, ref: 'User', required: true })
+    user!: Types.ObjectId;
+
+    @Prop({ type: Date, required: true })
+    assigned_date!: Date;
+
+    @Prop({ type: Date })
+    removed_date?: Date;
+}
+
+export const TenantAdminAssignmentSchema = SchemaFactory.createForClass(TenantAdminAssignment);
+
+@Schema({ _id: false })
+export class AdminAssignment {
+    @Prop({ type: Types.ObjectId, ref: 'User', required: true })
+    user!: Types.ObjectId;
+
+    @Prop({ type: Date, required: true })
+    start_date!: Date;
+
+    @Prop({ type: Date })
+    end_date?: Date;
+}
+
+export const AdminAssignmentSchema = SchemaFactory.createForClass(AdminAssignment);
+
+@Schema({ _id: false })
+export class OfficerAssignment {
+    @Prop({ type: Types.ObjectId, ref: 'User', required: true })
+    user!: Types.ObjectId;
+
+    @Prop({ type: String, required: true, trim: true })
+    role!: string;
+
+    @Prop({ type: Date, required: true })
+    start_date!: Date;
+
+    @Prop({ type: Date })
+    end_date?: Date;
+}
+
+export const OfficerAssignmentSchema = SchemaFactory.createForClass(OfficerAssignment);
+
 @Schema({ timestamps: true, collection: 'tenant' })
 export class Tenant {
     @Prop({ required: true, unique: true, trim: true })
@@ -100,8 +144,8 @@ export class Tenant {
     @Prop({ required: true, unique: true, trim: true })
     tenant_reference!: string;
 
-    @Prop({ required: true, type: Types.ObjectId, ref: 'User' })
-    tenent_admin?: Types.ObjectId;
+    @Prop({ type: TenantAdminAssignmentSchema, required: true })
+    tenent_admin!: TenantAdminAssignment;
 
     @Prop({ required: true, trim: true })
     tenant_desc!: string;
@@ -124,8 +168,8 @@ export class Tenant {
     @Prop({ required: true, trim: true, lowercase: true })
     contact_email!: string;
 
-    @Prop({ type: [Types.ObjectId], ref: 'User', default: [] })
-    assigned_officers!: Types.ObjectId[];
+    @Prop({ type: [OfficerAssignmentSchema], default: [] })
+    assigned_officers!: OfficerAssignment[];
 
     @Prop({ type: OfficeLocationSchema, required: true })
     office_location!: OfficeLocation;
@@ -141,6 +185,12 @@ export class Tenant {
 
     @Prop({ type: Date })
     deactivatedAt?: Date;
+
+    @Prop({ type: [AdminAssignmentSchema], default: [] })
+    privos_admins!: AdminAssignment[];
+
+    @Prop({ type: [OfficerAssignmentSchema], default: [] })
+    privos_officers!: OfficerAssignment[];
 
     @Prop({ type: Types.ObjectId, ref: 'User' })
     createdBy?: Types.ObjectId;
