@@ -433,7 +433,7 @@ export class AuthService {
         const decodedToken = await this.decodeToken(token);
 
         if (!decodedToken) {
-            throw new ConflictException("Invalid Password Reset Token");
+            throw new ConflictException("Token decoding failed");
         }
 
         const { email, nonce, createdAt } = decodedToken;

@@ -58,7 +58,7 @@ export class AuthController {
         );
     }
 
-    @Post('forget-password')
+    @Post('/forget-password')
     async ForgetPassword(
         @Body('email') email: string,
         @ClientInfoDecorator() client: ClientInfo
@@ -71,10 +71,10 @@ export class AuthController {
         )
     }
 
-    @Post('update-password')
+    @Post('/update-password')
     async UpdatePassword(
         @Body() dto: UpdatePasswordDTO,
-        @Query() token: string,
+        @Query('token') token: string,
         @ClientInfoDecorator() client: ClientInfo
     ) {
         return this.authService.UpdatePassword(
