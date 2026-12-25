@@ -9,6 +9,8 @@ import { Permission, PermissionSchema } from 'src/comman/schams/permission.schem
 import { AuditLogService } from 'src/comman/auditlog/auditlog.service';
 import { NotificationService } from 'src/comman/notifications/notification.service';
 import { EmailService } from 'src/comman/email/email.service';
+import { Tenant, TenantSchema } from 'src/comman/schams/tenant.schema';
+import { Notification, NotificationSchema } from 'src/comman/notifications/schema/notification.schema';
 
 
 
@@ -19,6 +21,8 @@ import { EmailService } from 'src/comman/email/email.service';
             { name: Role.name, schema: RoleSchema },
             { name: AuditLog.name, schema: AuditLogSchema },
             { name: Permission.name, schema: PermissionSchema },
+            { name: Tenant.name, schema: TenantSchema},
+            { name: Notification.name, schema: NotificationSchema },
         ]),
     ],
     controllers: [AdminController],

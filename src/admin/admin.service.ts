@@ -38,7 +38,6 @@ export class AdminService {
         @InjectModel(Permission.name)
         private readonly permissionModel: Model<PermissionDocument>,
 
-        private readonly jwtService: JwtService,
         private readonly notificationService: NotificationService,
         private readonly auditlogService: AuditLogService,
         private readonly emailService: EmailService,
