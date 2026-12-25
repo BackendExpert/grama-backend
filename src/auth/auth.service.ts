@@ -15,6 +15,9 @@ import { AuditLogService } from "src/comman/auditlog/auditlog.service";
 import { AuditlogTypes, SubAuditlogTypes } from "src/comman/auditlog/schema/auditlog.schema";
 import { EmailVerifyDto } from "./dtos/emailverify.dto";
 import { LoginDto } from "./dtos/login.dto";
+import { accessSync } from "fs";
+import { NotificationType } from "src/comman/notifications/schema/notification.schema";
+import { UpdatePasswordDTO } from "./dtos/update-password.dto";
 
 
 @Injectable()
@@ -349,4 +352,170 @@ export class AuthService {
             refreshToken: refreshToken.token,
         };
     }
+
+
+    async forgetPassword(
+        email: string,
+        deviceId: string,
+        ipAddress: string,
+        userAgent: string | null,
+    ) {
+        const user = await this.userModel.findOne({ email: email });
+
+        if (!user) {
+            throw new NotFoundException("The User Cannot be found");
+        }
+
+        const check_token = await this.tokenModel.findOne({
+            user: user._id,
+            type: TokenTypes.PASSWORD_RESET,
+            isUsed: false,
+            expiresAt: { $gt: new Date() }
+        });
+
+        if (check_token) {
+            throw new ConflictException("The Reset Token Already send check the email, or try again after sometime");
+        }
+
+        const reset_token = await this.createToken(user.email);
+
+        await this.tokenModel.create({
+            user: user._id,
+            type: TokenTypes.PASSWORD_RESET,
+            tokenHash: reset_token.tokenHash,
+            expiresAt: new Date(Date.now() + 15 * 60 * 1000),
+            isUsed: false,
+            ipAddress,
+            userAgent: userAgent || undefined,
+        });
+
+        await this.emailService.sendVerificationEmail(
+            user.email,
+            user.username,
+            reset_token.token
+        );
+
+        await this.auditlogService.create(
+            user.id,
+            AuditlogTypes.AUTH,
+            SubAuditlogTypes.AUTH_PASSWORD_RESET,
+            {
+                ipAddress,
+                userAgent: userAgent || undefined,
+                description: `Password reset requested successfully. Device ID: ${deviceId}`,
+            }
+        );
+
+        await this.notificationService.CreateNotfication(
+            user.id,
+            NotificationType.ACCOUNT,
+            "Password Reset Requested",
+            `Your password reset request was successfully submitted at ${new Date().toLocaleString()}. Please check your email.`,
+            user.id,
+            {
+                action: "REQUEST_RESET_PASSWORD",
+            }
+        );
+
+        return {
+            success: true,
+            message: "Password Reset Email Sent Successfully"
+        };
+    }
+
+    async UpdatePassword(
+        token: string,
+        dto: UpdatePasswordDTO,
+        deviceId: string,
+        ipAddress: string,
+        userAgent: string | null,
+    ) {
+        const decodedToken = await this.decodeToken(token);
+
+        if (!decodedToken) {
+            throw new ConflictException("Invalid Password Reset Token");
+        }
+
+        const { email, nonce, createdAt } = decodedToken;
+
+        if (!email || !nonce || !Number.isFinite(createdAt) || createdAt > Date.now()) {
+            throw new ConflictException("Invalid Password Reset Token");
+        }
+
+        const user = await this.userModel.findOne({ email });
+
+        if (!user) {
+            throw new NotFoundException("User Not Found");
+        }
+
+        const tokenHash = createHash("sha256")
+            .update(token)
+            .digest("hex");
+
+        const storedToken = await this.tokenModel.findOne({
+            user: user._id,
+            type: TokenTypes.PASSWORD_RESET,
+            tokenHash,
+            isUsed: false,
+            expiresAt: { $gt: new Date() },
+        });
+
+        if (!storedToken) {
+            throw new ConflictException("Invalid or Expired Password Reset Token");
+        }
+
+        const isValidToken = await this.verifyToken(
+            token,
+            storedToken.tokenHash
+        );
+
+        if (!isValidToken) {
+            throw new ConflictException("Invalid Password Reset Token");
+        }
+
+        const hashPass = await this.hashPassword(dto.newpassword);
+
+        user.passwordHash = hashPass;
+        await user.save();
+
+        storedToken.isUsed = true;
+        storedToken.usedAt = new Date();
+        await storedToken.save();
+
+        await this.auditlogService.create(
+            user.id,
+            AuditlogTypes.AUTH,
+            SubAuditlogTypes.AUTH_PASSWORD_RESET,
+            {
+                ipAddress,
+                userAgent: userAgent || undefined,
+                description: `Password updated successfully. Device ID: ${deviceId}`,
+            }
+        );
+
+        await this.notificationService.CreateNotfication(
+            user.id,
+            NotificationType.ACCOUNT,
+            "Password Updated Successfully",
+            `Your password was successfully updated at ${new Date().toLocaleString()}.`,
+            user.id,
+            {
+                action: "UPDATE_PASSWORD",
+            }
+        );
+
+        await this.emailService.sendNotificationEmail(
+            user.email,
+            user.username,
+            "Password Updated Successfully",
+            `Your account password was successfully updated. If you did not perform this action, please contact the administration team immediately.`
+        );
+
+        return {
+            success: true,
+            message: "Password Updated Successfully",
+        };
+
+    }
+
 }
