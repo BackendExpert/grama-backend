@@ -19,7 +19,6 @@ import { accessSync } from "fs";
 import { NotificationType } from "src/comman/notifications/schema/notification.schema";
 import { UpdatePasswordDTO } from "./dtos/update-password.dto";
 
-
 @Injectable()
 export class AuthService {
     constructor(
@@ -389,7 +388,8 @@ export class AuthService {
             userAgent: userAgent || undefined,
         });
 
-        await this.emailService.sendVerificationEmail(
+
+        await this.emailService.sendPasswordResetEmail(
             user.email,
             user.username,
             reset_token.token
